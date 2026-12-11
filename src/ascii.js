@@ -10,9 +10,9 @@
 import * as THREE from 'three';
 import { G, RAMP, CELL_W, CELL_H } from './font5x7.js';
 
-const BINS = 8;
+export const BINS = 8;
 // [half length, lit pixels out of the 4×6 box], light → heavy
-const WEIGHTS = [[1.6, 3], [3.6, 6], [3.6, 10], [3.6, 14]];
+export const WEIGHTS = [[1.6, 3], [3.6, 6], [3.6, 10], [3.6, 14]];
 
 // Strokes stay inside a 4×6 box (last column and bottom row left blank, as
 // in the bitmap font), so neighbouring glyphs never join into long lines.
@@ -55,7 +55,7 @@ function fitStroke(theta, halfLen, target) {
 }
 
 // one strip of CELL_W×CELL_H glyphs; rows already bottom-up
-function buildAtlas() {
+export function buildAtlas() {
   const glyphs = [];
   const flip = (g) => g.slice().reverse(); // font rows are top-down
   for (const ch of RAMP) glyphs.push(flip(G[ch]));

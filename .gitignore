@@ -4,3 +4,5 @@ input/*
 !input/.gitkeep
 .DS_Store
 .claude/
+clips/
+out/

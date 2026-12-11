@@ -2,6 +2,8 @@
   <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
 </p>
 
+> **Fork note (branch `universal`):** an experiment in taking this approach beyond grass, to any video, image or 3D scene. Ideas in [docs/UNIVERSAL.md](docs/UNIVERSAL.md), results with CC test clips in [docs/RESULTS.md](docs/RESULTS.md). Open `universal.html` after `npm start`. The original project is [yusen-dev/living-ascii](https://github.com/yusen-dev/living-ascii).
+
 <p align="center">
   <img src="./assets/readme/hero.webp" width="100%" alt="living-ascii: the name filled with ASCII grass swaying in the wind">
 </p>

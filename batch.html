@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>batch</title>
+  <style>body { background: #000; color: #9fb48a; font: 12px/1.5 Menlo, monospace; margin: 12px; } iframe { width: 960px; height: 540px; border: 0; }</style>
+</head>
+<body>
+  <!-- Renders a list of universal.html exports one after another.
+       ?jobs=<query>|<query>|…   each <query> is universal.html's own query string (export=1 is added). -->
+  <pre id="log"></pre>
+  <script type="module">
+    const jobs = (new URLSearchParams(location.search).get('jobs') || '').split('|').filter(Boolean);
+    const log = document.getElementById('log');
+    for (let i = 0; i < jobs.length; i++) {
+      const f = document.createElement('iframe');
+      f.src = `/universal.html?${jobs[i]}&export=1`;
+      document.body.appendChild(f);
+      let t = '';
+      for (const start = Date.now(); Date.now() - start < 15 * 60e3; ) {
+        await new Promise((r) => setTimeout(r, 500));
+        t = f.contentDocument?.title || '';
+        if (t === 'done' || t === 'failed') break;
+        document.title = `${i + 1}/${jobs.length} ${t}`;
+      }
+      log.textContent += `${t.padEnd(6)} ${jobs[i]}\n`;
+      f.remove();
+    }
+    document.title = 'batch done';
+  </script>
+</body>
+</html>

@@ -5,14 +5,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import ffmpegPath from 'ffmpeg-static';
+import ffmpegStatic from 'ffmpeg-static';
+// Fall back to a system ffmpeg when the bundled binary wasn't downloaded.
+const ffmpegPath = ffmpegStatic && fs.existsSync(ffmpegStatic) ? ffmpegStatic : 'ffmpeg';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const OUT = path.join(ROOT, 'out');
 const PORT = Number(process.env.PORT || 5177);
 const MIME = {
   '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp4': 'video/mp4',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp4': 'video/mp4', '.webm': 'video/webm', '.md': 'text/markdown',
 };
 
 const readBody = (req) => new Promise((resolve, reject) => {
@@ -62,6 +64,20 @@ http.createServer(async (req, res) => {
     }
     res.setHeader('content-type', MIME[path.extname(file).toLowerCase()] || 'application/octet-stream');
     res.setHeader('cache-control', 'no-store');
+    res.setHeader('accept-ranges', 'bytes');
+    // byte ranges, so <video> can seek frame by frame
+    const size = fs.statSync(file).size;
+    const range = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+    if (range) {
+      const start = range[1] ? Number(range[1]) : size - Number(range[2]);
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      res.statusCode = 206;
+      res.setHeader('content-range', `bytes ${start}-${end}/${size}`);
+      res.setHeader('content-length', end - start + 1);
+      fs.createReadStream(file, { start, end }).pipe(res);
+      return;
+    }
+    res.setHeader('content-length', size);
     fs.createReadStream(file).pipe(res);
   } catch (e) {
     res.statusCode = 500; res.end(String(e));
