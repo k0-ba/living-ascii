@@ -1,11 +1,12 @@
 # Results: the universal pipeline on six CC clips and a 3D scene
 
-What was tested: the four modes from [`UNIVERSAL.md`](UNIVERSAL.md) on six short Creative Commons clips (8 s, 24 fps) and on a small 3D scene, all with the same colour treatment and the same 8×14 px cells. Stills are below; the full side-by-side videos are made locally with `bash scripts/compare.sh` (see "Reproduce").
+What was tested: the four modes from [`UNIVERSAL.md`](UNIVERSAL.md) on six short Creative Commons clips (8 s, 24 fps) and on a small 3D scene, all with the same colour treatment, 8×14 px cells for the type modes and 5×7 px for `stroke`. Stills are below; the full side-by-side videos are made locally with `bash scripts/compare.sh` (see "Reproduce").
 
 ## Short version
 
 - **Geometry beats pixels.** On the 3D scene, strokes driven by the true surface normals flow along the tube of the knot and around the sphere. The same mode driven by the rendered pixels follows the texture stripes instead. This is the strongest result, and the reason depth estimation for real footage is the next step.
 - **`stroke` is the best general-purpose mode.** Structure-tensor direction plus optical flow in moving areas reads well on every clip: the bird and branch, the sun's halo and the waves, the car outlines and lane lines. Its weakness is density: flat areas fill up with the dot ramp, so it looks like a texture, not a drawing.
+  Caveat: `stroke` uses upstream's fixed 5×7 px atlas, so it gets about 3× more cells than the 8×14 type modes. A check with `contour` at `cell=5x7` on the bunny clip was still weaker than `stroke`, so the ranking holds, but the side-by-sides are not at equal resolution.
 - **`contour` (artist) is the right idea, not there yet.** Clean outlines on simple subjects (3D, candles) and real negative space. On busy footage (traffic, dancers, cat) it turns into scattered `/ \ _ ~`, because each cell decides on its own and lines don't connect. On soft gradients (sunset sky) it draws almost nothing.
 - **`ramp` is fine for high contrast on black** (the candles look like classic ASCII art) and flat and noisy everywhere else. It stays as the baseline.
 - **`match` over all 95 printable characters is letter soup.** Matching each cell to the closest glyph bitmap picks `R`, `k`, `B` for blobs. Dropped from the comparisons; the code is kept as a negative result.
